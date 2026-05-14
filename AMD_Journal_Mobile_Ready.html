@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=520, user-scalable=yes">
+<meta name="theme-color" content="#1A1916">
+<link rel="manifest" href="manifest.json">
+<title>AMD Trade Journal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg:       #F4F3EF;
+  --surface:  #FFFFFF;
+  --border:   #E2E1DC;
+  --border2:  #D0CFC9;
+  --text:     #1A1916;
+  --muted:    #888882;
+  --dim:      #BBBBB5;
+  --sans:     'IBM Plex Sans', sans-serif;
+  --mono:     'IBM Plex Mono', monospace;
+  --buy:      #166534;
+  --buy-bg:   #DCFCE7;
+  --buy-bd:   #86EFAC;
+  --sell:     #991B1B;
+  --sell-bg:  #FEE2E2;
+  --sell-bd:  #FCA5A5;
+  --gold:     #92400E;
+  --gold-bg:  #FEF3C7;
+  --gold-bd:  #FCD34D;
+  --blue:     #1E40AF;
+  --blue-bg:  #DBEAFE;
+  --blue-bd:  #93C5FD;
+  --purple:   #5B21B6;
+  --pur-bg:   #EDE9FE;
+  --pur-bd:   #C4B5FD;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen.active{display:flex;}
+
+/* ── AUTH SCREEN ── */
+#scr-auth{align-items:center;justify-content:center;padding:24px;gap:0;background:linear-gradient(160deg,#F4F3EF 0%,#E8E7E0 100%);}
+.auth-header-top{text-align:center;margin-bottom:28px;}
+.auth-icon{margin-bottom:10px;animation:floatIcon 3s ease-in-out infinite;display:flex;justify-content:center;}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+/* ── PASSWORD TOGGLE ── */
+.pass-wrap{position:relative;}
+.pass-wrap .auth-input{padding-right:44px;}
+.pass-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:16px;user-select:none;line-height:1;}
+.auth-logo{font-family:var(--mono);font-size:28px;font-weight:600;color:var(--text);letter-spacing:-.02em;}
+.auth-tagline{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:2px;}
+.auth-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 24px;box-shadow:0 10px 30px rgba(0,0,0,.05);}
+.auth-view{animation:fadeInView .25s ease;}
+@keyframes fadeInView{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.auth-card h2{font-size:18px;font-weight:700;margin-bottom:4px;color:var(--text);}
+.auth-sub{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.4;}
+.auth-field{margin-bottom:14px;text-align:left;}
+.auth-lbl{display:block;font-size:10px;font-family:var(--mono);font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.auth-input{width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:8px;font-family:var(--mono);font-size:13px;color:var(--text);background:var(--bg);outline:none;transition:all .2s;}
+.auth-input:focus{border-color:var(--text);background:var(--surface);box-shadow:0 0 0 3px rgba(26,25,22,.08);}
+.auth-input::placeholder{color:var(--dim);}
+.auth-link{font-size:11px;font-family:var(--sans);font-weight:600;color:var(--blue);cursor:pointer;transition:color .15s;}
+.auth-link:hover{text-decoration:underline;color:var(--text);}
+.auth-btn{width:100%;padding:12px;border-radius:8px;border:none;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px;transition:all .15s;}
+.auth-btn.primary{background:var(--text);color:#fff;}
+.auth-btn.primary:active{opacity:.8;transform:scale(.98);}
+.auth-btn.secondary{background:none;border:1.5px solid var(--border2);color:var(--muted);}
+.auth-btn.secondary:hover{border-color:var(--text);color:var(--text);}
+.auth-btn.secondary:active{background:var(--bg);}
+.auth-btn.ghost{background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;margin-top:4px;}
+.auth-btn.ghost:hover{color:var(--text);}
+.auth-msg{font-size:11.5px;font-family:var(--sans);color:var(--sell);min-height:18px;text-align:center;margin-top:6px;line-height:1.3;}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;}
+.auth-divider span{font-size:11px;color:var(--dim);font-family:var(--mono);text-transform:uppercase;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.auth-switch-text{text-align:center;font-size:12px;color:var(--muted);margin-top:16px;}
+.auth-footer-note{font-size:10px;color:var(--dim);font-family:var(--mono);margin-top:20px;text-align:center;line-height:1.5;border-top:1px solid var(--border);padding-top:16px;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--text);padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:100;}
+.tb-logo{font-family:var(--mono);font-size:13px;font-weight:500;color:#fff;letter-spacing:.04em;}
+.tb-sub{font-size:10px;color:#666;margin-top:1px;font-family:var(--mono);}
+.tb-right{display:flex;align-items:center;gap:12px;}
+.tb-email{font-size:10px;font-family:var(--mono);color:#fff;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0.85;}
+.tb-logout{font-size:11px;font-family:var(--mono);color:#aaa;cursor:pointer;padding:3px 6px;border:1px solid rgba(255,255,255,.15);border-radius:4px;}
+.tb-logout:active{color:#fff;}
+.tb-pct{font-family:var(--mono);font-size:22px;font-weight:500;color:#fff;}
+.tb-pct span{font-size:11px;color:#666;}
+.back-btn{font-size:12px;font-family:var(--mono);color:#888;cursor:pointer;min-width:50px;}
+.back-btn:active{color:#fff;}
+.hdr-action{font-size:12px;font-family:var(--mono);color:#FCD34D;cursor:pointer;min-width:50px;text-align:right;}
+.hdr-action:active{opacity:.7;}
+
+/* ── PROGRESS BAR ── */
+.pbar-wrap{height:3px;background:#E2E1DC;flex-shrink:0;}
+.pbar-fill{height:3px;background:var(--buy);transition:width .35s ease;width:0%;}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:50;}
+.tab{flex:1;padding:10px 8px;font-size:11px;font-weight:600;font-family:var(--mono);text-align:center;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;}
+.tab.active{color:var(--text);border-bottom-color:var(--text);}
+
+/* ── CONTENT WRAPPER ── */
+.content{padding:0 16px 100px;flex:1;max-width:520px;margin:0 auto;width:100%;}
+
+/* ── SECTION LABEL ── */
+.sec{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px;}
+
+/* ── INPUT ROW ── */
+.ir{display:flex;align-items:stretch;border-bottom:1px solid var(--border);}
+.ir:last-child{border-bottom:none;}
+.ir-lbl{font-size:11px;color:var(--muted);padding:10px 12px;min-width:120px;max-width:120px;display:flex;align-items:center;border-right:1px solid var(--border);flex-shrink:0;font-family:var(--mono);line-height:1.3;}
+.ir-inp{flex:1;border:none;outline:none;padding:10px 12px;font-family:var(--mono);font-size:12px;color:var(--text);background:transparent;width:100%;}
+.ir-inp::placeholder{color:var(--dim);}
+.ir-ta{flex:1;border:none;outline:none;padding:10px 12px;font-family:var(--sans);font-size:13px;color:var(--text);background:transparent;resize:none;min-height:72px;line-height:1.55;}
+.ir-ta::placeholder{color:var(--dim);}
+
+/* ── CHECK ITEMS ── */
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+.check-item:last-child{border-bottom:none;}
+.check-item:active{background:#F8F7F3;}
+.check-item.done{background:#FAFAF8;}
+.cbox{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .18s;}
+.check-item.done .cbox{background:var(--buy);border-color:var(--buy);}
+.ctick{opacity:0;transition:opacity .15s;}
+.check-item.done .ctick{opacity:1;}
+.c-main{font-size:13px;font-weight:500;color:var(--text);line-height:1.4;}
+.check-item.done .c-main{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim);}
+.c-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45;}
+
+/* ── CHIPS ── */
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.chip-row:last-child{border-bottom:none;}
+.chip-label{font-size:10px;color:var(--muted);width:100%;margin-bottom:4px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;}
+.chip{padding:5px 12px;border-radius:4px;border:1px solid var(--border2);background:var(--bg);font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .12s;}
+.chip:active{transform:scale(.96);}
+.chip.sel-buy{background:var(--buy-bg);border-color:var(--buy-bd);color:var(--buy);font-weight:600;}
+.chip.sel-sell{background:var(--sell-bg);border-color:var(--sell-bd);color:var(--sell);font-weight:600;}
+.chip.sel-gold{background:var(--gold-bg);border-color:var(--gold-bd);color:var(--gold);font-weight:600;}
+.chip.sel-blue{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);font-weight:600;}
+.chip.sel-purple{background:var(--pur-bg);border-color:var(--pur-bd);color:var(--purple);font-weight:600;}
+.chip.sel-neutral{background:#E5E5E3;border-color:#C5C5C0;color:#333;font-weight:600;}
+
+/* ── OUTCOME ── */
+.outcome-row{display:flex;gap:8px;padding:12px 14px;}
+.out-btn{flex:1;padding:10px 8px;border-radius:6px;border:1.5px solid var(--border2);background:none;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s;text-align:center;}
+.out-btn.win{background:var(--buy-bg);border-color:var(--buy-bd);color:var(--buy);}
+.out-btn.loss{background:var(--sell-bg);border-color:var(--sell-bd);color:var(--sell);}
+.out-btn.be{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue);}
+
+/* ── MISTAKE GRID ── */
+.mistake-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.mistake-col{padding:10px 14px;}
+.mistake-col:first-child{border-right:1px solid var(--border);}
+.m-head{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.m-head.exec{color:var(--sell);}
+.m-head.anal{color:var(--gold);}
+.m-item{display:flex;align-items:flex-start;gap:7px;padding:5px 0;cursor:pointer;}
+.m-box{width:14px;height:14px;border:1.5px solid var(--border2);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;}
+.m-item.done .m-box{background:var(--sell);border-color:var(--sell);}
+.m-item.done .m-box svg{opacity:1;}
+.m-box svg{opacity:0;transition:opacity .12s;}
+.m-text{font-size:11.5px;color:var(--text);line-height:1.35;}
+.m-item.done .m-text{color:var(--muted);text-decoration:line-through;}
+
+/* ── NOTE AREA ── */
+.note-area{width:100%;border:none;outline:none;font-family:var(--sans);font-size:13px;color:var(--text);background:transparent;padding:12px 14px;resize:none;min-height:80px;line-height:1.6;}
+.note-area::placeholder{color:var(--dim);}
+
+/* ── RULE ROW ── */
+.rule-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;}
+.rule-row:last-child{border-bottom:none;}
+.rule-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.r-main{font-weight:600;color:var(--text);}
+.r-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+
+/* ── WEEK SELECTOR ── */
+.week-row{display:flex;align-items:center;gap:10px;padding:14px 0 8px;}
+.week-lbl{font-size:10px;font-family:var(--mono);color:var(--muted);letter-spacing:.1em;text-transform:uppercase;flex-shrink:0;}
+.week-sel{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;outline:none;appearance:none;cursor:pointer;}
+
+/* ── STATS GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);overflow:hidden;border-radius:8px;margin-bottom:12px;}
+.stat-box{background:var(--surface);padding:12px 4px;text-align:center;}
+.stat-val{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--text);}
+.stat-lbl{font-size:8px;color:var(--muted);margin-top:2px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;}
+
+/* ── TRADE CARDS ── */
+.trade-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:13px 14px;margin-bottom:8px;cursor:pointer;transition:border-color .12s;animation:slideUp .2s ease both;}
+.trade-card:active{background:#FAFAF8;}
+@keyframes slideUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.tc-row1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.tc-left{display:flex;align-items:center;gap:8px;}
+.tc-pair{font-size:15px;font-weight:600;}
+.tc-sc{font-size:10px;font-family:var(--mono);color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:3px;}
+.tc-pnl{font-family:var(--mono);font-size:16px;font-weight:500;}
+.pnl-pos{color:var(--buy);}
+.pnl-neg{color:var(--sell);}
+.pnl-zero{color:var(--blue);}
+.tc-row2{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.tc-meta{font-size:10px;font-family:var(--mono);color:var(--muted);margin-left:auto;}
+.tc-row3{display:flex;gap:10px;flex-wrap:wrap;}
+.tc-det{font-size:10px;font-family:var(--mono);color:var(--dim);}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:600;font-family:var(--mono);}
+.b-buy{background:var(--buy-bg);color:var(--buy);}
+.b-sell{background:var(--sell-bg);color:var(--sell);}
+.b-win{background:var(--buy-bg);color:var(--buy);}
+.b-loss{background:var(--sell-bg);color:var(--sell);}
+.b-be{background:var(--blue-bg);color:var(--blue);}
+.b-sc{background:var(--gold-bg);color:var(--gold);}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:16px;font-weight:600;margin-bottom:6px;}
+.empty-sub{font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.6;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:28px;right:20px;width:56px;height:56px;border-radius:14px;background:var(--text);border:none;font-size:26px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.25);transition:transform .12s;z-index:50;}
+.fab:active{transform:scale(.92);}
+
+/* ── SAVE BTN ── */
+.save-btn{width:100%;padding:14px;border-radius:8px;border:none;background:var(--text);color:#fff;font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;transition:opacity .15s;}
+.save-btn:active{opacity:.8;}
+.save-btn:disabled{opacity:.4;cursor:default;}
+
+/* ── COMPLETE NOTE ── */
+.complete-note{display:none;margin:12px 0 0;background:var(--buy-bg);border:1px solid var(--buy-bd);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--buy);font-weight:500;text-align:center;}
+.complete-note.show{display:block;}
+
+/* ── DETAIL SCREEN ── */
+.detail-hero{padding:26px 20px 20px;text-align:center;border-bottom:1px solid var(--border);}
+.dh-pair{font-size:28px;font-weight:700;margin-bottom:4px;}
+.dh-pnl{font-family:var(--mono);font-size:32px;font-weight:500;margin-bottom:12px;}
+.dh-win .dh-pnl{color:var(--buy);}
+.dh-loss .dh-pnl{color:var(--sell);}
+.dh-be .dh-pnl{color:var(--blue);}
+.dh-win{background:linear-gradient(160deg,#dcfce7 0%,var(--bg) 70%);}
+.dh-loss{background:linear-gradient(160deg,#fee2e2 0%,var(--bg) 70%);}
+.dh-be{background:linear-gradient(160deg,#dbeafe 0%,var(--bg) 70%);}
+.dh-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+
+.ds{padding:14px 20px;border-bottom:1px solid var(--border);}
+.ds:last-of-type{border-bottom:none;}
+.ds-title{font-size:9px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.dr-lbl{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:3px;}
+.dr-val{font-size:14px;font-weight:600;color:var(--text);}
+.ds-note{font-size:13px;color:var(--text);line-height:1.65;background:var(--surface);border:1px solid var(--border);padding:12px 14px;border-radius:6px;}
+
+.detail-actions{display:flex;gap:10px;padding:18px 20px 40px;}
+.btn-edit{flex:1;padding:13px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;}
+.btn-edit:active{background:var(--bg);}
+.btn-del{padding:13px 20px;border-radius:8px;border:1px solid var(--sell-bd);background:none;color:var(--sell);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;}
+.btn-del:active{background:var(--sell-bg);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:300;}
+.modal-box{background:var(--surface);border-radius:14px 14px 0 0;padding:22px 20px 40px;width:100%;max-width:520px;border-top:1px solid var(--border);}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:6px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.modal-btns{display:flex;gap:10px;}
+.modal-cancel{flex:1;padding:13px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--muted);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;}
+.modal-confirm{flex:1;padding:13px;border-radius:8px;border:none;background:var(--sell);color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;}
+
+/* ── SYNC BADGE ── */
+.sync-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);color:#888;}
+.sync-dot{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--text);border-radius:6px;padding:9px 18px;font-size:12px;font-family:var(--mono);color:#fff;opacity:0;transition:all .22s;white-space:nowrap;z-index:400;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── W-TABLE ── */
+.w-table{width:100%;border-collapse:collapse;font-size:11px;}
+.w-table th{text-align:left;padding:7px 10px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);background:var(--bg);font-family:var(--mono);font-size:10px;white-space:nowrap;}
+.w-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);font-family:var(--mono);}
+.w-table tr:last-child td{border-bottom:none;}
+.w-table tr:nth-child(even) td{background:#FAFAF8;}
+
+/* ── IMAGE UPLOAD BOX ── */
+.chart-upload-box{border:1.5px dashed var(--border2);border-radius:8px;height:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);cursor:pointer;transition:all .15s;overflow:hidden;position:relative;}
+.chart-upload-box:hover{border-color:var(--text);background:var(--surface);}
+.chart-upload-box .upload-icon{font-size:22px;color:var(--muted);line-height:1;}
+.chart-upload-box .upload-lbl{font-size:10px;font-family:var(--mono);color:var(--muted);margin-top:2px;}
+.chart-upload-box img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;}
+.chart-upload-box .remove-img{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);color:#fff;border-radius:50%;width:20px;height:20px;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;font-weight:bold;}
+
+/* ── FULLSCREEN IMAGE VIEWER ── */
+.img-viewer-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.img-viewer-overlay.show{opacity:1;pointer-events:auto;}
+.img-viewer-overlay img{max-width:96%;max-height:96%;object-fit:contain;border-radius:6px;box-shadow:0 5px 30px rgba(0,0,0,.3);}
+.img-viewer-close{position:absolute;top:16px;right:20px;color:#fff;font-size:32px;font-family:var(--sans);cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border-radius:50%;}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══════════════════════════════════════ -->
+<div class="screen" id="scr-auth">
+  <div class="auth-header-top">
+    <div class="auth-icon">
+      <!-- AMD Trading Journal App Icon -->
+      <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="18" fill="#1A1A1E"/>
+        <text x="40" y="34" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="22" font-weight="900" fill="#FFFFFF" letter-spacing="1">AMD</text>
+        <!-- Candlesticks -->
+        <rect x="20" y="44" width="4" height="12" rx="1" fill="#22C55E"/>
+        <rect x="21.5" y="40" width="1" height="4" fill="#22C55E"/>
+        <rect x="21.5" y="56" width="1" height="4" fill="#22C55E"/>
+        <rect x="28" y="48" width="4" height="8" rx="1" fill="#EF4444"/>
+        <rect x="29.5" y="44" width="1" height="4" fill="#EF4444"/>
+        <rect x="29.5" y="56" width="1" height="3" fill="#EF4444"/>
+        <rect x="36" y="42" width="4" height="14" rx="1" fill="#22C55E"/>
+        <rect x="37.5" y="38" width="1" height="4" fill="#22C55E"/>
+        <rect x="37.5" y="56" width="1" height="4" fill="#22C55E"/>
+        <rect x="44" y="46" width="4" height="10" rx="1" fill="#EF4444"/>
+        <rect x="45.5" y="42" width="1" height="4" fill="#EF4444"/>
+        <rect x="45.5" y="56" width="1" height="3" fill="#EF4444"/>
+        <rect x="52" y="40" width="4" height="16" rx="1" fill="#22C55E"/>
+        <rect x="53.5" y="36" width="1" height="4" fill="#22C55E"/>
+        <rect x="53.5" y="56" width="1" height="4" fill="#22C55E"/>
+      </svg>
+    </div>
+    <div class="auth-logo">AMD Journal</div>
+    <div class="auth-tagline">trade log · performance tracking</div>
+  </div>
+  <div class="auth-card">
+    <!-- SIGN IN VIEW -->
+    <div class="auth-view" id="view-signin">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Sign in to sync your trades securely</p>
+      <div class="auth-field">
+        <label class="auth-lbl">Email Address</label>
+        <input class="auth-input" id="a-email" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label class="auth-lbl" style="margin-bottom:0">Password</label>
+          <span class="auth-link" onclick="switchAuthView('forgot')">Forgot password?</span>
+        </div>
+        <div class="pass-wrap">
+          <input class="auth-input" id="a-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+          <span class="pass-eye" onclick="togglePass('a-pass',this)">👁️</span>
+        </div>
+      </div>
+      <button class="auth-btn primary" id="login-btn" onclick="doLogin()">Log in</button>
+      <div class="auth-msg" id="auth-msg-signin"></div>
+      <div class="auth-divider"><span>or</span></div>
+      <button class="auth-btn secondary" onclick="switchAuthView('register')">Create new account</button>
+      <button class="auth-btn ghost" onclick="offlineMode()">Continue offline (Local storage)</button>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div class="auth-view" id="view-register" style="display:none;">
+      <h2>Create account</h2>
+      <p class="auth-sub">Start journaling your AMD setups today</p>
+      <div class="auth-field">
+        <label class="auth-lbl">Email Address</label>
+        <input class="auth-input" id="a-reg-email" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label class="auth-lbl">Password</label>
+        <div class="pass-wrap">
+          <input class="auth-input" id="a-reg-pass" type="password" placeholder="Minimum 6 characters" autocomplete="new-password">
+          <span class="pass-eye" onclick="togglePass('a-reg-pass',this)">👁️</span>
+        </div>
+      </div>
+      <button class="auth-btn primary" onclick="doRegister()">Create account</button>
+      <div class="auth-msg" id="auth-msg-register"></div>
+      <div class="auth-switch-text">
+        Already have an account? <span class="auth-link" onclick="switchAuthView('signin')">Log in</span>
+      </div>
+      <button class="auth-btn ghost" onclick="offlineMode()" style="margin-top:12px;">Continue offline</button>
+    </div>
+
+    <!-- FORGOT PASSWORD VIEW -->
+    <div class="auth-view" id="view-forgot" style="display:none;">
+      <h2>Reset password</h2>
+      <p class="auth-sub">Enter your registered email to receive a password reset link</p>
+      <div class="auth-field">
+        <label class="auth-lbl">Email Address</label>
+        <input class="auth-input" id="a-forgot-email" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <button class="auth-btn primary" onclick="doForgotPassword()">Send reset link</button>
+      <div class="auth-msg" id="auth-msg-forgot"></div>
+      <div class="auth-switch-text">
+        Remembered your password? <span class="auth-link" onclick="switchAuthView('signin')">Log in</span>
+      </div>
+    </div>
+
+    <p class="auth-footer-note">
+      Data syncs across all your devices.<br>Works offline too — data saved locally.
+    </p>
+  </div>
+</div>
+
+<!-- ══ MAIN SCREEN ══════════════════════════════════════ -->
+<div class="screen" id="scr-main">
+  <div class="topbar">
+    <div>
+      <div class="tb-logo">AMD Journal</div>
+      <div class="tb-sub" id="main-date">—</div>
+    </div>
+    <div class="tb-right">
+      <div class="sync-badge" id="sync-badge"><div class="sync-dot"></div><span id="sync-label">saved</span></div>
+        <span class="tb-email" id="user-email" style="color:#fff;font-size:10px;"></span>
+      <span class="tb-logout" id="btn-logout" onclick="doLogout()">logout</span>
+      <span class="tb-logout" id="btn-signin" style="display:none;" onclick="doSignIn()">Sign in</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('review',this)">Review</div>
+    <div class="tab" onclick="switchTab('log',this)">Log</div>
+    <div class="tab" onclick="switchTab('weekly',this)">Weekly</div>
+  </div>
+
+  <!-- ── TAB: LOG ── -->
+  <div class="tab-page" id="tab-log" style="display:none">
+    <div class="content">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;">
+        <div class="sec" style="margin:0">New trade</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);" id="pct-display">0<span style="font-size:9px">%</span></div>
+      </div>
+      <div style="height:3px;background:var(--border);border-radius:2px;margin:8px 0 16px;"><div id="pbar" style="height:3px;background:var(--buy);border-radius:2px;width:0%;transition:width .3s;"></div></div>
+
+      <!-- INFO -->
+      <div class="card">
+        <div class="ir"><div class="ir-lbl">Date</div><input class="ir-inp" id="f-date" type="date"></div>
+        <div class="ir"><div class="ir-lbl">Pair</div><input class="ir-inp" id="f-pair" placeholder="XAUUSD"></div>
+        <div class="ir"><div class="ir-lbl">Trade #</div><input class="ir-inp" id="f-num" placeholder="001"></div>
+        <div class="ir"><div class="ir-lbl">Time (IST)</div><input class="ir-inp" id="f-time" placeholder="14:30"></div>
+      </div>
+
+      <!-- SESSION & SETUP -->
+      <div class="sec">Session & setup</div>
+      <div class="card">
+        <div class="chip-row">
+          <div class="chip-label">Session</div>
+          <div class="chip" data-g="session" data-v="London" data-c="sel-blue" onclick="chipSel(this)">London 12:30–4:00 PM</div>
+          <div class="chip" data-g="session" data-v="New York" data-c="sel-blue" onclick="chipSel(this)">New York 6:30–9:00 PM</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Trend (H1)</div>
+          <div class="chip" data-g="trend" data-v="Uptrend (HH HL)" data-c="sel-buy" onclick="chipSel(this)">Uptrend</div>
+          <div class="chip" data-g="trend" data-v="Downtrend (LH LL)" data-c="sel-sell" onclick="chipSel(this)">Downtrend</div>
+          <div class="chip" data-g="trend" data-v="No clear trend" data-c="sel-gold" onclick="chipSel(this)">No trade</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Liquidity swept</div>
+          <div class="chip" data-g="liq" data-v="Asian High" data-c="sel-gold" onclick="chipSel(this)">Asian High</div>
+          <div class="chip" data-g="liq" data-v="Asian Low" data-c="sel-gold" onclick="chipSel(this)">Asian Low</div>
+          <div class="chip" data-g="liq" data-v="Prev High" data-c="sel-gold" onclick="chipSel(this)">Prev High</div>
+          <div class="chip" data-g="liq" data-v="Prev Low" data-c="sel-gold" onclick="chipSel(this)">Prev Low</div>
+          <div class="chip" data-g="liq" data-v="Equal H/L" data-c="sel-gold" onclick="chipSel(this)">Equal H/L</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Sweep direction</div>
+          <div class="chip" data-g="sweep-dir" data-v="UP" data-c="sel-buy" onclick="chipSel(this)">UP — above high</div>
+          <div class="chip" data-g="sweep-dir" data-v="DOWN" data-c="sel-sell" onclick="chipSel(this)">DOWN — below low</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Reaction candle</div>
+          <div class="chip" data-g="candle" data-v="Bull Engulfing" data-c="sel-buy" onclick="chipSel(this)">Bull Engulf</div>
+          <div class="chip" data-g="candle" data-v="Bear Engulfing" data-c="sel-sell" onclick="chipSel(this)">Bear Engulf</div>
+          <div class="chip" data-g="candle" data-v="Bull Impulse" data-c="sel-buy" onclick="chipSel(this)">Bull Impulse</div>
+          <div class="chip" data-g="candle" data-v="Bear Impulse" data-c="sel-sell" onclick="chipSel(this)">Bear Impulse</div>
+          <div class="chip" data-g="candle" data-v="Weak/None" data-c="sel-gold" onclick="chipSel(this)">Weak/None</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Closed inside range?</div>
+          <div class="chip" data-g="closed" data-v="YES — Reversal" data-c="sel-purple" onclick="chipSel(this)">YES — Reversal</div>
+          <div class="chip" data-g="closed" data-v="NO — Continuation" data-c="sel-blue" onclick="chipSel(this)">NO — Continuation</div>
+        </div>
+        <div class="chip-row">
+          <div class="chip-label">Scenario</div>
+          <div class="chip" data-g="scenario" data-v="A" data-c="sel-buy" onclick="chipSel(this)">A: UP+UP→BUY</div>
+          <div class="chip" data-g="scenario" data-v="B" data-c="sel-sell" onclick="chipSel(this)">B: UP+UP→SELL</div>
+          <div class="chip" data-g="scenario" data-v="C" data-c="sel-buy" onclick="chipSel(this)">C: UP+DN→BUY</div>
+          <div class="chip" data-g="scenario" data-v="D" data-c="sel-sell" onclick="chipSel(this)">D: DN+DN→SELL</div>
+          <div class="chip" data-g="scenario" data-v="E" data-c="sel-buy" onclick="chipSel(this)">E: DN+DN→BUY</div>
+          <div class="chip" data-g="scenario" data-v="F" data-c="sel-sell" onclick="chipSel(this)">F: DN+UP→SELL</div>
+          <div class="chip" data-g="scenario" data-v="G" data-c="sel-sell" onclick="chipSel(this)">G: UP+DN→SELL</div>
+          <div class="chip" data-g="scenario" data-v="H" data-c="sel-buy" onclick="chipSel(this)">H: DN+UP→BUY</div>
+        </div>
+        <div class="chip-row" style="border-bottom:none">
+          <div class="chip-label">Direction</div>
+          <div class="chip" data-g="dir" data-v="BUY" data-c="sel-buy" onclick="chipSel(this)">BUY</div>
+          <div class="chip" data-g="dir" data-v="SELL" data-c="sel-sell" onclick="chipSel(this)">SELL</div>
+        </div>
+      </div>
+
+      <!-- BOS CHECKLIST -->
+      <div class="sec">Confirmation checklist</div>
+      <div class="card">
+        <div class="check-item" onclick="toggle(this)">
+          <div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="c-main">BOS confirmed on M5</div><div class="c-sub">Price broke a recent swing high (buy) or swing low (sell)</div></div>
+        </div>
+        <div class="check-item" onclick="toggle(this)">
+          <div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="c-main">Pullback formed after BOS</div><div class="c-sub">Lower high for sell · Higher low for buy</div></div>
+        </div>
+        <div class="check-item" onclick="toggle(this)">
+          <div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="c-main">M1 entry candle present</div><div class="c-sub">Engulfing or impulse at the pullback level</div></div>
+        </div>
+        <div class="check-item" onclick="toggle(this)">
+          <div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="c-main">SL placed beyond sweep point</div><div class="c-sub">Never inside the range</div></div>
+        </div>
+        <div class="check-item" onclick="toggle(this)">
+          <div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="c-main">TP at next liquidity</div><div class="c-sub">Previous high/low, equal H/L, or S/R level</div></div>
+        </div>
+      </div>
+
+      <!-- PRICE LEVELS -->
+      <div class="sec">Price levels</div>
+      <div class="card">
+        <div class="ir"><div class="ir-lbl">Entry</div><input class="ir-inp" id="f-entry" placeholder="0.000" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">Stop Loss</div><input class="ir-inp" id="f-sl" placeholder="0.000" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">Take Profit</div><input class="ir-inp" id="f-tp" placeholder="0.000" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">Exit</div><input class="ir-inp" id="f-exit" placeholder="0.000" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">Lot size</div><input class="ir-inp" id="f-lot" placeholder="0.01" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">Risk ($)</div><input class="ir-inp" id="f-risk" placeholder="3.00" inputmode="decimal"></div>
+        <div class="ir"><div class="ir-lbl">RR ratio</div><input class="ir-inp" id="f-rr" placeholder="1:2"></div>
+        <div class="ir"><div class="ir-lbl">P&L ($)</div><input class="ir-inp" id="f-pnl" placeholder="+6.00" inputmode="decimal"></div>
+      </div>
+
+      <!-- OUTCOME -->
+      <div class="sec">Outcome</div>
+      <div class="card">
+        <div class="outcome-row">
+          <button class="out-btn" id="ob-win"  onclick="setOutcome('WIN')">WIN</button>
+          <button class="out-btn" id="ob-loss" onclick="setOutcome('LOSS')">LOSS</button>
+          <button class="out-btn" id="ob-be"   onclick="setOutcome('BE')">BREAK EVEN</button>
+        </div>
+      </div>
+
+      <!-- CHART SCREENSHOTS -->
+      <div class="sec">Chart screenshots</div>
+      <div class="card" style="padding:16px 14px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px;">Before Screenshot</label>
+            <input type="file" id="f-chart-before" accept="image/*" style="display:none" onchange="processImageUpload(this, 'preview-before')">
+            <div id="preview-before" class="chart-upload-box" onclick="document.getElementById('f-chart-before').click()">
+              <span class="upload-icon">+</span>
+              <span class="upload-lbl">Add Before</span>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px;">After Screenshot</label>
+            <input type="file" id="f-chart-after" accept="image/*" style="display:none" onchange="processImageUpload(this, 'preview-after')">
+            <div id="preview-after" class="chart-upload-box" onclick="document.getElementById('f-chart-after').click()">
+              <span class="upload-icon">+</span>
+              <span class="upload-lbl">Add After</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div class="sec">Notes</div>
+      <div class="card">
+        <div class="ir" style="border-bottom:1px solid var(--border)"><textarea class="ir-ta" id="f-notes" placeholder="Setup notes, what happened..."></textarea></div>
+        <div class="ir" style="border-bottom:1px solid var(--border)"><textarea class="ir-ta" id="f-lesson" placeholder="Key lesson from this trade..."></textarea></div>
+        <div class="ir"><textarea class="ir-ta" id="f-place" placeholder="Which place is suitable for this application?"></textarea></div>
+      </div>
+
+      <div class="complete-note" id="complete-note">All steps done — ready to save.</div>
+
+      <button class="save-btn" id="save-btn" onclick="saveTrade()">
+        <span id="save-lbl">Save trade</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ── TAB: REVIEW ── -->
+  <div class="tab-page active" id="tab-review">
+    <div class="content">
+
+      <div class="sec">Pre-trade master checklist</div>
+      <div class="card">
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">HTF trend is clear</div><div class="c-sub">HH HL or LH LL visible on H1. Unclear = no trade.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">Inside valid session</div><div class="c-sub">London 1:30 PM or New York 6:30 PM IST only.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">Liquidity level swept</div><div class="c-sub">Price hunted a previous high/low or Asian H/L.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">Strong reaction candle (60–70% body)</div><div class="c-sub">Engulfing or impulse. Not a doji or small candle.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">BOS confirmed on M5</div><div class="c-sub">Price broke a swing high (buy) or swing low (sell).</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">Pullback formed after BOS</div><div class="c-sub">Lower high for sell. Higher low for buy.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">SL beyond the sweep point</div><div class="c-sub">Never inside the range.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">TP at next liquidity target</div><div class="c-sub">Previous high/low, equal H/L, or S/R level.</div></div></div>
+        <div class="check-item" onclick="toggle(this)"><div class="cbox"><svg class="ctick" width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="c-main">RR is at least 1:2</div><div class="c-sub">TP must be 2× the SL distance. If not — skip.</div></div></div>
+      </div>
+
+      <div class="sec">Mistake log</div>
+      <div class="card">
+        <div class="mistake-grid">
+          <div class="mistake-col">
+            <div class="m-head exec">Execution</div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Entered before BOS</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Skipped the pullback</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Wrong session</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Ignored weak reaction</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">SL too tight</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Moved SL after entry</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">FOMO — entered late</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Over-risked (&gt;1%)</div></div>
+          </div>
+          <div class="mistake-col">
+            <div class="m-head anal">Analysis</div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Trend unclear, forced</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Missed double sweep</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Entered on weak candle</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">TP too tight</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Traded against HTF</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Should be no trade</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Kept after 2 losses</div></div>
+            <div class="m-item" onclick="mToggle(this)"><div class="m-box"><svg width="9" height="9" viewBox="0 0 9 9"><polyline points="1,4.5 3.5,7 8,1.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="m-text">Kept after 2% profit</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">Key lesson</div>
+      <div class="card"><textarea class="note-area" id="f-lesson-review" placeholder="What did you learn? What will you do differently?"></textarea></div>
+
+      <div class="sec">Sweep decision rules</div>
+      <div class="card">
+        <div class="rule-row"><div class="rule-dot" style="background:var(--buy)"></div><div><div class="r-main">Sweep + weak reaction + no BOS</div><div class="r-sub">= Continuation. Trade with the trend.</div></div></div>
+        <div class="rule-row"><div class="rule-dot" style="background:var(--gold)"></div><div><div class="r-main">Sweep + strong reaction + closes inside</div><div class="r-sub">= Possible reversal. Wait for BOS first.</div></div></div>
+        <div class="rule-row"><div class="rule-dot" style="background:var(--purple)"></div><div><div class="r-main">Sweep + strong reaction + closes inside + BOS + pullback</div><div class="r-sub">= Reversal entry. Trade against trend.</div></div></div>
+        <div class="rule-row"><div class="rule-dot" style="background:var(--sell)"></div><div><div class="r-main">No impulse. No BOS. Messy structure.</div><div class="r-sub">= Case 3. No trade. Skip entirely.</div></div></div>
+      </div>
+
+      <button class="save-btn" onclick="saveReviewStep()">
+        Save Pre-trade Review & Proceed to Log
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ── TAB: WEEKLY ── -->
+  <div class="tab-page" id="tab-weekly" style="display:none">
+    <div class="content">
+
+      <div class="period-controls" style="display:flex; flex-direction:column; gap:10px; padding:14px 0 10px;">
+        <div style="display:flex; align-items:center; gap:8px; width:100%;">
+          <span class="week-lbl" style="width:45px; flex-shrink:0;">Period</span>
+          <select class="week-sel" id="period-type-select" onchange="onPeriodTypeChange(this.value)" style="flex:0 0 85px;">
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+            <option value="year">Year</option>
+          </select>
+          <select class="week-sel" id="week-select" onchange="onPeriodChange(this.value)" style="flex:1; min-width:0;"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; width:100%;">
+          <span class="week-lbl" style="width:45px; flex-shrink:0;">Filter</span>
+          <select class="week-sel" id="filter-select" onchange="renderTradeList()" style="flex:1;">
+            <option value="date-desc">Date (Newest)</option>
+            <option value="date-asc">Date (Oldest)</option>
+            <option value="win">Winning</option>
+            <option value="loss">Loss</option>
+            <option value="be">Break Even</option>
+            <option value="missing">Missing</option>
+            <option value="pnl-desc">Profit (High to Low)</option>
+            <option value="pnl-asc">Loss (Low to High)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-val" id="st-total">0</div><div class="stat-lbl">Trades</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-wins" style="color:var(--buy)">0</div><div class="stat-lbl">Wins</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-losses" style="color:var(--sell)">0</div><div class="stat-lbl">Losses</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-wr" style="color:var(--buy)">0%</div><div class="stat-lbl">Win rate</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-pnl">$0</div><div class="stat-lbl">P&L</div></div>
+        <div class="stat-box" onclick="editBalance()" style="cursor:pointer;"><div class="stat-val" id="st-bal" style="color:var(--gold)">$0</div><div class="stat-lbl">Balance ✎</div></div>
+      </div>
+
+      <!-- FINANCIAL METRICS SUMMARY CARDS -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;margin-bottom:20px;">
+        <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:center;cursor:pointer;background:var(--surface);" onclick="editMetric('commission')">
+          <div style="font-size:9px;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Commission ✎</div>
+          <div id="card-comm" style="font-size:14px;font-weight:600;font-family:var(--mono);color:var(--sell);">$0.00</div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:center;cursor:pointer;background:var(--surface);" onclick="editMetric('swap')">
+          <div style="font-size:9px;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Swap ✎</div>
+          <div id="card-swap" style="font-size:14px;font-weight:600;font-family:var(--mono);color:var(--sell);">$0.00</div>
+        </div>
+        <div style="border:1px solid var(--sell-bd);border-radius:8px;padding:10px 12px;text-align:center;cursor:pointer;background:var(--surface);" onclick="editMetric('withdraw')">
+          <div style="font-size:9px;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Withdraw ✎</div>
+          <div id="card-withdraw" style="font-size:14px;font-weight:600;font-family:var(--mono);color:var(--sell);">$0.00</div>
+        </div>
+        <div style="border:1px solid var(--buy-bd);border-radius:8px;padding:10px 12px;text-align:center;cursor:pointer;background:var(--surface);" onclick="editMetric('deposit')">
+          <div style="font-size:9px;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Deposit ✎</div>
+          <div id="card-deposit" style="font-size:14px;font-weight:600;font-family:var(--mono);color:var(--buy);">$0.00</div>
+        </div>
+      </div>
+
+      <div class="sec" id="period-trades-title">This week's trades</div>
+      <div id="trade-list"></div>
+
+      <div class="sec">Weekly review</div>
+      <div class="card">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);font-family:var(--mono)">What setups worked well?</div>
+        <textarea class="note-area" id="w-good" placeholder="Write here..."></textarea>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);font-family:var(--mono)">What mistakes repeated?</div>
+        <textarea class="note-area" id="w-bad" placeholder="Write here..."></textarea>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);font-family:var(--mono)">What will I do differently?</div>
+        <textarea class="note-area" id="w-next" placeholder="Write here..."></textarea>
+      </div>
+
+      <div style="padding-top:8px;">
+        <button style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--muted);font-family:var(--sans);font-size:13px;cursor:pointer;" onclick="confirmClearAll()">Clear all trades</button>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- end scr-main -->
+
+<!-- ══ DETAIL SCREEN ════════════════════════════════════ -->
+<div class="screen" id="scr-detail">
+  <div class="topbar">
+    <span class="back-btn" onclick="showScreen('main')">← Back</span>
+    <span style="font-family:var(--mono);font-size:13px;font-weight:500;color:#fff;">Trade detail</span>
+    <span class="hdr-action" id="detail-edit-btn" onclick="">Edit</span>
+  </div>
+  <div id="detail-body" style="max-width:520px;margin:0 auto;width:100%;padding-bottom:40px;"></div>
+</div>
+
+<!-- ══ EDIT SCREEN ══════════════════════════════════════ -->
+<div class="screen" id="scr-edit">
+  <div class="topbar">
+    <span class="back-btn" onclick="showScreen('detail')">← Back</span>
+    <span style="font-family:var(--mono);font-size:13px;font-weight:500;color:#fff;">Edit Trade</span>
+    <div style="min-width:50px"></div>
+  </div>
+  <div class="content" id="edit-form-body">
+    <!-- filled dynamically -->
+  </div>
+</div>
+
+<!-- ══ MODAL ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Delete this trade?</div>
+    <div class="modal-sub" id="modal-sub">This cannot be undone. The trade will be permanently removed.</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modal-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FULLSCREEN IMAGE VIEWER ══════════════════════════ -->
+<div class="img-viewer-overlay" id="img-viewer" onclick="closeImageViewer()">
+  <div class="img-viewer-close">×</div>
+  <img id="img-viewer-img" src="" alt="Fullscreen Chart" onclick="event.stopPropagation()">
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// STORAGE KEY & STATE
+// ══════════════════════════════════════════════════════════
+const STORAGE_KEY = 'amd_journal_v3';
+let trades = [];
+let editingId = null;
+let viewingId = null;
+let selMap = {};
+let outcomeVal = '';
+let curPeriodType = 'week';
+let curPeriod = weekKey(new Date());
+let currentUser = null;
+
+// ══════════════════════════════════════════════════════════
+// FIREBASE (optional cloud sync)
+// ══════════════════════════════════════════════════════════
+let db = null, auth = null, fsUnsubscribe = null, msUnsubscribe = null;
+
+async function initFirebase() {
+  // Show auth screen by default while Firebase resolves
+  showScreen('auth');
+  try {
+    if (typeof firebase === 'undefined') {
+      console.warn('Firebase SDK not loaded.');
+      return false;
+    }
+
+    const cfg = {
+      apiKey: "AIzaSyBqxuAW9jEYLUGawrXa64fBeBLz82GPIgY",
+      authDomain: "go2-trading-journal-e350f.firebaseapp.com",
+      projectId: "go2-trading-journal-e350f",
+      storageBucket: "go2-trading-journal-e350f.firebasestorage.app",
+      messagingSenderId: "898088660961",
+      appId: "1:898088660961:web:a847a91ac500729861eca0",
+      measurementId: "G-25W7VHY0H3"
+    };
+    if (!cfg.apiKey) return false;
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(cfg);
+    }
+    
+    auth = firebase.auth();
+    db = firebase.firestore();
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      if (user) {
+        el('user-email').textContent = user.email;
+        const deviceLabel = el('sync-device-label');
+        if (deviceLabel) deviceLabel.textContent = 'synced';
+        showScreen('main');
+        listenCloud(user.uid);
+        listenCloudMetrics(user.uid);
+      } else {
+        if (fsUnsubscribe) { fsUnsubscribe(); fsUnsubscribe = null; }
+        if (msUnsubscribe) { msUnsubscribe(); msUnsubscribe = null; }
+        el('user-email').textContent = '';
+        showScreen('auth');
+      }
+    });
+    return true;
+  } catch(e) {
+    console.warn('Firebase initialization error:', e.message);
+    return false;
+  }
+}
+
+async function listenCloud(uid) {
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase
+      .from('trades')
+      .select('*')
+      .eq('uid', uid);
+
+    if (error) {
+      console.warn(error);
+      setSyncLabel('offline');
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      let localTrades = [];
+      try { localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){}
+      const toMigrate = localTrades.filter(t => t.entry || t.pair);
+      if (toMigrate.length > 0) {
+        toast('Found ' + toMigrate.length + ' local trades. Restoring to cloud…');
+        const inserts = toMigrate.map(t => ({ ...t, uid, migratedAt: new Date().toISOString() }));
+        const { error: insErr } = await supabase.from('trades').insert(inserts);
+        if (!insErr) {
+          toast('✅ ' + toMigrate.length + ' trades restored to your account!');
+          listenCloud(uid);
+          return;
+        } else {
+          toast('Auto-restore failed. Use Import button.');
+        }
+      }
+    } else {
+      trades = data;
+      saveLocal();
+      renderAll();
+      setSyncLabel('synced');
+    }
+  } catch(e) { setSyncLabel('offline'); }
+}
+
+async function listenCloudMetrics(uid) {
+  if (!supabase) return;
+  try {
+    const { data, error } = await supabase
+      .from('metrics')
+      .select('*')
+      .eq('uid', uid)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.warn('listenCloudMetrics error:', error.message);
+      return;
+    }
+
+    if (data) {
+      if (data.commission !== undefined) localStorage.setItem('amd_metric_commission', data.commission);
+      if (data.swap !== undefined) localStorage.setItem('amd_metric_swap', data.swap);
+      if (data.withdraw !== undefined) localStorage.setItem('amd_metric_withdraw', data.withdraw);
+      if (data.deposit !== undefined) localStorage.setItem('amd_metric_deposit', data.deposit);
+      if (data.start_bal !== undefined) localStorage.setItem('amd_start_bal', data.start_bal);
+      renderStats();
+    } else {
+      const metrics = {
+        uid: uid,
+        commission: parseFloat(localStorage.getItem('amd_metric_commission') || '0'),
+        swap: parseFloat(localStorage.getItem('amd_metric_swap') || '0'),
+        withdraw: parseFloat(localStorage.getItem('amd_metric_withdraw') || '0'),
+        deposit: parseFloat(localStorage.getItem('amd_metric_deposit') || '0'),
+        start_bal: parseFloat(localStorage.getItem('amd_start_bal') || '339.75')
+      };
+      await supabase.from('metrics').insert([metrics]);
+    }
+  } catch(e) { console.warn('listenCloudMetrics error:', e.message); }
+}
+
+async function importLocalToCloud() {
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
+
+  if (!user || user.id === 'local') {
+    toast('Login first to import data.'); return;
+  }
+  let localTrades = [];
+  try { localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){}
+  const toImport = localTrades.filter(t => t.entry || t.pair);
+  if (!toImport.length) { toast('No local trades found to import.'); return; }
+  if (!confirm('Import ' + toImport.length + ' trades from local storage to your cloud account?')) return;
+  
+  const inserts = toImport.map(t => ({ ...t, uid: user.id, migratedAt: new Date().toISOString() }));
+  try {
+    const { error } = await supabase.from('trades').insert(inserts);
+    if (error) throw error;
+    toast('✅ ' + toImport.length + ' trades imported to cloud!');
+    listenCloud(user.id);
+  } catch(e) { toast('Import failed: ' + e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+// CLOUD TRANSACTION SYNC
+// ══════════════════════════════════════════════════════════
+// Blacklist: IDs pending delete from Firestore (persist across refresh)
+function getDeletedTxIds() {
+  try { return new Set(JSON.parse(localStorage.getItem('amd_deleted_tx_ids') || '[]')); } catch(e) { return new Set(); }
+}
+function addDeletedTxId(id) {
+  const ids = getDeletedTxIds(); ids.add(id);
+  try { localStorage.setItem('amd_deleted_tx_ids', JSON.stringify([...ids])); } catch(e){}
+}
+function removeDeletedTxId(id) {
+  const ids = getDeletedTxIds(); ids.delete(id);
+  try { localStorage.setItem('amd_deleted_tx_ids', JSON.stringify([...ids])); } catch(e){}
+}
+
+function listenCloudTransactions(uid) {
+  if (!db) return;
+  try {
+    window._txUnsub = db.collection('transactions').where('uid', '==', uid)
+      .onSnapshot(snap => {
+        const deletedIds = getDeletedTxIds();
+        transactions = snap.docs
+          .filter(d => !deletedIds.has(d.id))       // exclude locally deleted items
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a,b) => (b.date||'').localeCompare(a.date||''));
+        try { localStorage.setItem('amd_transactions', JSON.stringify(transactions)); } catch(e){}
+        renderTransactions();
+        renderStats();
+      }, err => { loadTransactions(); renderTransactions(); });
+  } catch(e) { loadTransactions(); }
+}
+
+// ══════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════
+async function doLogin() {
+  const btnEl  = el('login-btn');
+  const msgEl  = el('auth-msg-signin');
+  if (msgEl) msgEl.textContent = '';
+
+  if (!supabase) {
+    if (msgEl) msgEl.textContent = 'Supabase not ready. Check your internet connection and try again.';
+    return;
+  }
+
+  const email = el('a-email').value.trim();
+  const pass  = el('a-pass').value;
+  if (!email || !pass) { if (msgEl) msgEl.textContent = 'Please enter email and password.'; return; }
+
+  // Show loading state
+  if (btnEl) { btnEl.textContent = 'Signing in…'; btnEl.disabled = true; }
+  
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password: pass
+  })
+
+  if (error) {
+    console.warn('Login error:', error.message);
+    if (msgEl) msgEl.textContent = error.message;
+  } else {
+    alert("Login success");
+    // Manually trigger screen change since we may not have a global onAuthStateChange listener yet
+    currentUser = data.user;
+    el('user-email').textContent = data.user.email;
+    showScreen('main');
+  }
+  
+  if (btnEl) { btnEl.textContent = 'Log in'; btnEl.disabled = false; }
+}
+
+function togglePass(inputId, eyeEl) {
+  const inp = el(inputId);
+  if (!inp) return;
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    eyeEl.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    eyeEl.textContent = '👁';
+  }
+}
+
+async function doRegister() {
+  if (!supabase) { offlineMode(); return; }
+  const email = el('a-reg-email').value.trim();
+  const pass  = el('a-reg-pass').value;
+  const msgEl = el('auth-msg-register');
+  if (msgEl) msgEl.textContent = '';
+  if (pass.length < 6) { if (msgEl) msgEl.textContent = 'Password must be at least 6 characters.'; return; }
+  
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password: pass
+  })
+
+  if(error){
+    if (msgEl) msgEl.textContent = error.message;
+  } else {
+    alert("Signup success")
+    switchAuthView('signin')
+  }
+}
+
+async function doForgotPassword() {
+  const msgEl = el('auth-msg-forgot');
+  if (msgEl) msgEl.textContent = '';
+  if (!auth) { if (msgEl) msgEl.textContent = 'Cloud sync offline. Works locally.'; return; }
+  const email = el('a-forgot-email').value.trim();
+  if (!email) { if (msgEl) msgEl.textContent = 'Please enter your registered email.'; return; }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    if (msgEl) {
+      msgEl.innerHTML = '<span style="color:var(--buy)">Reset link sent!</span><br><span style="color:var(--muted);font-size:11px;">Check your inbox and <b>Spam/Junk</b> folder.</span>';
+    }
+  } catch(e) {
+    if (msgEl) msgEl.textContent = friendlyErr(e.code);
+  }
+}
+
+function switchAuthView(view) {
+  ['signin', 'register', 'forgot'].forEach(v => {
+    const elView = el('view-' + v);
+    if (elView) elView.style.display = (v === view ? 'block' : 'none');
+    const msgEl = el('auth-msg-' + v);
+    if (msgEl) msgEl.textContent = '';
+  });
+}
+
+async function doLogout() {
+  if (auth) {
+    if (fsUnsubscribe) { fsUnsubscribe(); fsUnsubscribe = null; }
+    await auth.signOut();
+  } else {
+    switchAuthView('signin');
+    showScreen('auth');
+  }
+}
+
+function offlineMode() {
+  currentUser = { uid: 'local', email: 'offline' };
+  el('user-email').textContent = '';
+  const deviceLabel = el('sync-device-label');
+  if (deviceLabel) deviceLabel.textContent = 'offline';
+  // Show Sign in, hide Logout
+  const btnLogout = el('btn-logout');
+  const btnSignin = el('btn-signin');
+  if (btnLogout) btnLogout.style.display = 'none';
+  if (btnSignin) btnSignin.style.display = '';
+  showScreen('main');
+  loadLocal();
+  renderAll();
+}
+
+function doSignIn() {
+  switchAuthView('signin');
+  showScreen('auth');
+}
+
+function friendlyErr(code) {
+  const m = {
+    'auth/invalid-credential':        'Incorrect email or password.',
+    'auth/user-not-found':            'No account found. Register first.',
+    'auth/email-already-in-use':      'Email already registered. Log in.',
+    'auth/invalid-email':             'Invalid email address.',
+    'auth/wrong-password':            'Incorrect password.',
+    'auth/weak-password':             'Password too short (min 6 chars).',
+    'auth/network-request-failed':    'Network error. Check your connection.',
+    'auth/too-many-requests':         'Too many attempts. Try again later.',
+    'auth/user-disabled':             'This account has been disabled.',
+    'auth/operation-not-allowed':     'Email/Password sign-in is not enabled. Go to Firebase Console → Authentication → Sign-in providers and enable Email/Password.',
+    'auth/configuration-not-found':   'Firebase Auth is not configured. Enable Email/Password in Firebase Console.',
+    'auth/internal-error':            'Firebase internal error. Check your Firebase project settings.',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Invalid API key. Check Firebase config.',
+  };
+  return m[code] || `Error: ${code || 'unknown'}. Check Firebase Console → Authentication → Sign-in providers and enable Email/Password.`;
+}
+
+// ══════════════════════════════════════════════════════════
+// LOCAL STORAGE
+// ══════════════════════════════════════════════════════════
+function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trades)); } catch(e){} }
+function loadLocal() {
+  try { trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ trades=[]; }
+}
+
+
+
+// ══════════════════════════════════════════════════════════
+// WEEK UTILS
+// ══════════════════════════════════════════════════════════
+function weekKey(date) {
+  const d = new Date(date);
+  if (isNaN(d)) return new Date().toISOString().slice(0,10);
+  d.setHours(0,0,0,0);
+  const day = d.getDay();
+  d.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+  return d.toISOString().slice(0,10);
+}
+function weekLabel(k) {
+  const s = new Date(k), e = new Date(k);
+  e.setDate(e.getDate()+6);
+  const f = d => d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  return `${f(s)} – ${f(e)}`;
+}
+function allWeeks() {
+  const keys = new Set(trades.map(t => weekKey(t.date)));
+  keys.add(weekKey(new Date()));
+  return [...keys].sort().reverse();
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════
+function renderAll() {
+  renderPeriodSelector();
+  renderStats();
+  renderTradeList();
+}
+
+function getTradePeriodKey(t, type) {
+  if (!t || !t.date) return '';
+  if (type === 'month') return t.date.slice(0,7);
+  if (type === 'year') return t.date.slice(0,4);
+  return weekKey(t.date);
+}
+
+function allPeriods(type) {
+  const keys = new Set(trades.map(t => getTradePeriodKey(t, type)));
+  keys.add(getTradePeriodKey({ date: new Date().toISOString().slice(0,10) }, type));
+  return [...keys].sort().reverse();
+}
+
+function periodLabel(k, type) {
+  if (type === 'month') {
+    const [yy, mm] = k.split('-');
+    const d = new Date(yy, parseInt(mm)-1, 1);
+    return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+  if (type === 'year') return k;
+  return weekLabel(k);
+}
+
+function renderPeriodSelector() {
+  const sel = el('week-select');
+  if (!sel) return;
+  const periods = allPeriods(curPeriodType);
+  if (!periods.includes(curPeriod)) curPeriod = periods[0];
+  sel.innerHTML = periods.map(k => `<option value="${k}" ${k===curPeriod?'selected':''}>${periodLabel(k, curPeriodType)}</option>`).join('');
+  
+  const titleEl = el('period-trades-title');
+  if (titleEl) {
+    titleEl.textContent = curPeriodType === 'week' ? "This week's trades" : curPeriodType === 'month' ? "This month's trades" : "This year's trades";
+  }
+}
+
+function renderStats() {
+  const wt = trades.filter(t => getTradePeriodKey(t, curPeriodType) === curPeriod);
+  const wins   = wt.filter(t=>t.outcome==='WIN').length;
+  const losses = wt.filter(t=>t.outcome==='LOSS').length;
+  const wr     = wt.length ? Math.round(wins/wt.length*100) : 0;
+  const pnl    = wt.reduce((s,t)=>s+parsePnl(t.pnl),0);
+  setText('st-total', wt.length);
+  setText('st-wr', wr+'%');
+  setText('st-pnl', pnl===0?'$0':(pnl>0?'+$':'-$')+Math.abs(pnl).toFixed(2));
+  setText('st-wins', wins);
+  setText('st-losses', losses);
+  const pnlEl = el('st-pnl');
+  if (pnlEl) pnlEl.style.color = pnl>0?'var(--buy)':pnl<0?'var(--sell)':'var(--text)';
+
+  // Calculate Global Metrics and Balance
+  let totalPnl = trades.reduce((sum, t) => sum + parsePnl(t.pnl), 0);
+  let totalComm = parseFloat(localStorage.getItem('amd_metric_commission') || '0');
+  let totalSwap = parseFloat(localStorage.getItem('amd_metric_swap') || '0');
+  let totalWithdrawals = parseFloat(localStorage.getItem('amd_metric_withdraw') || '0');
+  let totalDeposits = parseFloat(localStorage.getItem('amd_metric_deposit') || '0');
+  
+  // Render summary metric cards
+  setText('card-comm', '$' + totalComm.toFixed(2));
+  setText('card-swap', '$' + totalSwap.toFixed(2));
+  setText('card-withdraw', '$' + totalWithdrawals.toFixed(2));
+  setText('card-deposit', '$' + totalDeposits.toFixed(2));
+
+  let startBal = parseFloat(localStorage.getItem('amd_start_bal'));
+  if (isNaN(startBal)) {
+    startBal = 339.75 - totalPnl;
+    localStorage.setItem('amd_start_bal', startBal);
+  }
+  
+  // Current Balance includes deposits, withdrawals, commission, and swap fees
+  let currentBal = startBal + totalPnl + totalDeposits - totalWithdrawals - totalComm - totalSwap;
+  const elBal = el('st-bal');
+  if (elBal) {
+    elBal.textContent = (currentBal < 0 ? '-$' : '$') + Math.abs(currentBal).toFixed(2);
+    elBal.style.color = currentBal > 0 ? 'var(--gold)' : 'var(--sell)';
+  }
+}
+
+window.editMetric = async function(type) {
+  let key = 'amd_metric_' + type;
+  let current = parseFloat(localStorage.getItem(key) || '0');
+  let label = type.charAt(0).toUpperCase() + type.slice(1);
+  let input = prompt(`Enter total ${label} amount ($):`, current.toFixed(2));
+  if (input !== null && input.trim() !== '') {
+    let parsed = parseFloat(input.replace(/[^0-9.\-]/g, ''));
+    if (!isNaN(parsed)) {
+      let val = Math.abs(parsed);
+      localStorage.setItem(key, val);
+      
+      // Sync to cloud if logged in
+      if (db && currentUser && currentUser.uid !== 'local') {
+        try {
+          await db.collection('metrics').doc(currentUser.uid).set({
+            [type]: val
+          }, { merge: true });
+        } catch(e) { console.warn('Cloud sync failed:', e.message); }
+      }
+      
+      renderStats();
+      toast(`${label} updated successfully.`);
+    }
+  }
+};
+
+window.editBalance = async function() {
+  let totalPnl = trades.reduce((sum, t) => sum + parsePnl(t.pnl), 0);
+  let totalComm = parseFloat(localStorage.getItem('amd_metric_commission') || '0');
+  let totalSwap = parseFloat(localStorage.getItem('amd_metric_swap') || '0');
+  let totalWithdrawals = parseFloat(localStorage.getItem('amd_metric_withdraw') || '0');
+  let totalDeposits = parseFloat(localStorage.getItem('amd_metric_deposit') || '0');
+  
+  let startBal = parseFloat(localStorage.getItem('amd_start_bal'));
+  if (isNaN(startBal)) startBal = 339.75 - totalPnl;
+  
+  let currentBal = startBal + totalPnl + totalDeposits - totalWithdrawals - totalComm - totalSwap;
+  let newBal = prompt("Enter current account balance ($):", currentBal.toFixed(2));
+  if (newBal !== null && newBal.trim() !== '') {
+     let parsed = parseFloat(newBal.replace(/[^0-9.\-]/g,''));
+     if (!isNaN(parsed)) {
+       let targetNet = totalPnl + totalDeposits - totalWithdrawals - totalComm - totalSwap;
+       let val = parsed - targetNet;
+       localStorage.setItem('amd_start_bal', val);
+       
+       // Sync to cloud if logged in
+       if (db && currentUser && currentUser.uid !== 'local') {
+         try {
+           await db.collection('metrics').doc(currentUser.uid).set({
+             start_bal: val
+           }, { merge: true });
+         } catch(e) { console.warn('Cloud sync failed:', e.message); }
+       }
+       
+       renderStats();
+       toast('Account balance updated.');
+     }
+  }
+};
+
+function renderTradeList() {
+  const listEl = el('trade-list');
+  if (!listEl) return;
+  
+  let wt = trades.filter(t => getTradePeriodKey(t, curPeriodType) === curPeriod);
+  const filterVal = el('filter-select') ? el('filter-select').value : 'date-desc';
+
+  // Apply filters
+  if (filterVal === 'win') wt = wt.filter(t => t.outcome === 'WIN');
+  else if (filterVal === 'loss') wt = wt.filter(t => t.outcome === 'LOSS');
+  else if (filterVal === 'be') wt = wt.filter(t => t.outcome === 'BE');
+  else if (filterVal === 'missing') wt = wt.filter(t => !t.outcome);
+
+  // Apply sorting
+  wt.sort((a,b) => {
+    let aStr = (a.date || '') + ' ' + (a.time || '');
+    let bStr = (b.date || '') + ' ' + (b.time || '');
+    const pnlA = parsePnl(a.pnl);
+    const pnlB = parsePnl(b.pnl);
+
+    if (filterVal === 'date-asc') return aStr.localeCompare(bStr);
+    if (filterVal === 'pnl-desc') return pnlB - pnlA;
+    if (filterVal === 'pnl-asc') return pnlA - pnlB;
+    
+    return bStr.localeCompare(aStr); // default: date-desc
+  });
+
+  if (!wt.length) {
+    listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No trades found</div><div class="empty-sub">Go to Log tab to record your trades.<br>Your data is saved automatically.</div></div>`;
+    return;
+  }
+
+  listEl.innerHTML = wt.map((t,i) => {
+    const pnl    = parsePnl(t.pnl);
+    const pnlStr = pnl!==0?(pnl>0?'+$':'-$')+Math.abs(pnl).toFixed(2):(t.pnl||'—');
+    const pnlCls = pnl>0?'pnl-pos':pnl<0?'pnl-neg':'pnl-zero';
+    const dirCls = t.dir==='BUY'?'b-buy':'b-sell';
+    
+    let outcomeBadge = '';
+    if (t.outcome === 'BE') outcomeBadge = '<span class="badge b-be">BREAK EVEN</span>';
+    else if (!t.outcome) outcomeBadge = '<span class="badge" style="background:var(--border);color:var(--muted)">MISSING</span>';
+
+    return `<div class="trade-card" style="animation-delay:${i*0.03}s" onclick="viewTrade('${t.id}')">
+      <div class="tc-row1">
+        <div class="tc-left">
+          <span class="tc-pair">${t.pair||'XAUUSD'}</span>
+          ${t.scenario?`<span class="tc-sc">SC-${t.scenario}</span>`:''}
+        </div>
+        <div class="tc-pnl ${pnlCls}">${pnlStr}</div>
+      </div>
+      <div class="tc-row2">
+        ${t.dir?`<span class="badge ${dirCls}">${t.dir}</span>`:''}
+        ${outcomeBadge}
+        <span class="tc-meta">${t.date||''}${t.time?' · '+t.time:''}</span>
+      </div>
+      <div class="tc-row3">
+        ${t.entry?`<span class="tc-det">Entry ${t.entry}</span>`:''}
+        ${t.sl?`<span class="tc-det">SL ${t.sl}</span>`:''}
+        ${t.tp?`<span class="tc-det">TP ${t.tp}</span>`:''}
+        ${t.rr?`<span class="tc-det">RR ${t.rr}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// DETAIL VIEW
+// ══════════════════════════════════════════════════════════
+function viewTrade(id) {
+  const t = trades.find(x=>x.id===id);
+  if (!t) return;
+  viewingId = id;
+
+  const pnl    = parsePnl(t.pnl);
+  const pnlStr = pnl!==0?(pnl>0?'+$':'-$')+Math.abs(pnl).toFixed(2):(t.pnl||'—');
+  const heroCls= t.outcome==='WIN'?'dh-win':t.outcome==='LOSS'?'dh-loss':'dh-be';
+  const dirCls = t.dir==='BUY'?'b-buy':'b-sell';
+  const outCls = t.outcome==='WIN'?'b-win':t.outcome==='LOSS'?'b-loss':'b-be';
+
+  el('detail-body').innerHTML = `
+    <div class="detail-hero ${heroCls}">
+      <div class="dh-pair">${t.pair||'XAUUSD'}</div>
+      <div class="dh-pnl">${pnlStr}</div>
+      <div class="dh-badges">
+        ${t.dir?`<span class="badge ${dirCls}">${t.dir}</span>`:''}
+        ${t.outcome?`<span class="badge ${outCls}">${t.outcome}</span>`:''}
+        ${t.scenario?`<span class="badge b-sc">SC-${t.scenario}</span>`:''}
+      </div>
+    </div>
+
+    <div class="ds">
+      <div class="ds-title">Trade info</div>
+      <div class="ds-grid">
+        ${dr('Date',t.date)} ${dr('Time',t.time)}
+        ${dr('Session',t.session)} ${dr('Trade #',t.num)}
+        ${dr('Trend',t.trend)} ${dr('Scenario',t.scenario)}
+      </div>
+    </div>
+
+    <div class="ds">
+      <div class="ds-title">Price levels</div>
+      <div class="ds-grid">
+        ${dr('Entry',t.entry)} ${dr('Exit',t.exit)}
+        ${dr('Stop Loss',t.sl)} ${dr('Take Profit',t.tp)}
+        ${dr('Lot size',t.lot)} ${dr('Risk ($)',t.risk)}
+        ${dr('RR ratio',t.rr)} ${dr('P&L',pnlStr)}
+      </div>
+    </div>
+
+    <div class="ds">
+      <div class="ds-title">Setup details</div>
+      <div class="ds-grid">
+        ${dr('Sweep dir',t.sweepDir)} ${dr('Liq level',t.liqLevel)}
+        ${dr('Candle',t.candle)} ${dr('Closed inside',t.closed)}
+      </div>
+    </div>
+
+    ${(t.beforeImg || t.afterImg) ? `<div class="ds">
+      <div class="ds-title">Uploaded Chart View</div>
+      <div class="card" style="padding:12px; margin-top:6px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          ${t.beforeImg ? `<div><div style="font-size:11px;font-weight:600;color:var(--muted);font-family:var(--mono);margin-bottom:6px;text-align:center;">Before Screenshot</div><div style="border-radius:6px;overflow:hidden;border:1px solid var(--border);height:120px;background:#000;display:flex;align-items:center;justify-content:center;"><img src="${t.beforeImg}" style="width:100%;height:100%;object-fit:cover;cursor:pointer;transition:transform .2s;" onclick="openImageViewer('${t.beforeImg}')" alt="Before"></div></div>` : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:120px;border:1px dashed var(--border);border-radius:6px;background:var(--bg);"><span style="font-size:11px;color:var(--dim);font-family:var(--mono);">No Before Chart</span></div>`}
+          ${t.afterImg ? `<div><div style="font-size:11px;font-weight:600;color:var(--muted);font-family:var(--mono);margin-bottom:6px;text-align:center;">After Screenshot</div><div style="border-radius:6px;overflow:hidden;border:1px solid var(--border);height:120px;background:#000;display:flex;align-items:center;justify-content:center;"><img src="${t.afterImg}" style="width:100%;height:100%;object-fit:cover;cursor:pointer;transition:transform .2s;" onclick="openImageViewer('${t.afterImg}')" alt="After"></div></div>` : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:120px;border:1px dashed var(--border);border-radius:6px;background:var(--bg);"><span style="font-size:11px;color:var(--dim);font-family:var(--mono);">No After Chart</span></div>`}
+        </div>
+      </div>
+    </div>` : ''}
+    ${t.preChecks && t.preChecks.length ? `<div class="ds"><div class="ds-title">Pre-trade Checklist</div><div class="ds-note" style="font-family:var(--mono);font-size:12px;line-height:1.5;">✓ ${t.preChecks.join('<br>✓ ')}</div></div>` : ''}
+    ${t.mistakes && t.mistakes.length ? `<div class="ds"><div class="ds-title">Mistakes Logged</div><div class="ds-note" style="color:var(--sell);font-family:var(--mono);font-size:12px;line-height:1.5;">✕ ${t.mistakes.join('<br>✕ ')}</div></div>` : ''}
+    ${t.reviewLesson ? `<div class="ds"><div class="ds-title">Pre-trade Review Lesson</div><div class="ds-note">${t.reviewLesson}</div></div>` : ''}
+    ${t.notes?`<div class="ds"><div class="ds-title">Notes</div><div class="ds-note">${t.notes}</div></div>`:''}
+    ${t.lesson?`<div class="ds"><div class="ds-title">Lesson</div><div class="ds-note">${t.lesson}</div></div>`:''}
+    ${t.place?`<div class="ds"><div class="ds-title">Which place is suitable for this application?</div><div class="ds-note">${t.place}</div></div>`:''}
+
+    <div class="detail-actions">
+      <button class="btn-edit" onclick="openEdit('${id}')">Edit trade</button>
+      <button class="btn-del"  onclick="confirmDelete('${id}')">Delete</button>
+    </div>
+  `;
+
+  el('detail-edit-btn').onclick = () => openEdit(id);
+  showScreen('detail');
+}
+
+function dr(lbl, val) {
+  if (!val || val==='—') return '';
+  return `<div><div class="dr-lbl">${lbl}</div><div class="dr-val">${val}</div></div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// EDIT
+// ══════════════════════════════════════════════════════════
+function openEdit(id) {
+  const t = trades.find(x=>x.id===id);
+  if (!t) return;
+  editingId = id;
+  editOutcome = t.outcome || '';
+  editDir = t.dir || '';
+  editBeforeImg = t.beforeImg || '';
+  editAfterImg  = t.afterImg  || '';
+
+  // Build edit form (same as log form)
+  el('edit-form-body').innerHTML = buildEditForm(t);
+  showScreen('edit');
+}
+
+function buildEditForm(t) {
+  return `
+  <div class="card" style="margin-top:16px">
+    <div class="ir"><div class="ir-lbl">Date</div><input class="ir-inp" id="e-date" type="date" value="${t.date||''}"></div>
+    <div class="ir"><div class="ir-lbl">Pair</div><input class="ir-inp" id="e-pair" value="${t.pair||''}" placeholder="XAUUSD"></div>
+    <div class="ir"><div class="ir-lbl">Trade #</div><input class="ir-inp" id="e-num" value="${t.num||''}"></div>
+    <div class="ir"><div class="ir-lbl">Time (IST)</div><input class="ir-inp" id="e-time" value="${t.time||''}" placeholder="14:30"></div>
+  </div>
+
+  <div class="sec">Direction</div>
+  <div class="card">
+    <div class="outcome-row">
+      <button class="out-btn ${t.dir==='BUY'?'win':''}" id="ed-buy" onclick="setEditDir('BUY')">BUY</button>
+      <button class="out-btn ${t.dir==='SELL'?'loss':''}" id="ed-sell" onclick="setEditDir('SELL')">SELL</button>
+    </div>
+  </div>
+
+  <div class="sec">Price levels</div>
+  <div class="card">
+    <div class="ir"><div class="ir-lbl">Entry</div><input class="ir-inp" id="e-entry" value="${t.entry||''}" placeholder="0.000" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">Stop Loss</div><input class="ir-inp" id="e-sl" value="${t.sl||''}" placeholder="0.000" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">Take Profit</div><input class="ir-inp" id="e-tp" value="${t.tp||''}" placeholder="0.000" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">Exit</div><input class="ir-inp" id="e-exit" value="${t.exit||''}" placeholder="0.000" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">Lot size</div><input class="ir-inp" id="e-lot" value="${t.lot||''}" placeholder="0.01" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">Risk ($)</div><input class="ir-inp" id="e-risk" value="${t.risk||''}" placeholder="3.00" inputmode="decimal"></div>
+    <div class="ir"><div class="ir-lbl">RR ratio</div><input class="ir-inp" id="e-rr" value="${t.rr||''}" placeholder="1:2"></div>
+    <div class="ir"><div class="ir-lbl">P&L ($)</div><input class="ir-inp" id="e-pnl" value="${t.pnl||''}" placeholder="+6.00" inputmode="decimal"></div>
+  </div>
+
+  <div class="sec">Outcome</div>
+  <div class="card">
+    <div class="outcome-row">
+      <button class="out-btn ${t.outcome==='WIN'?'win':''}"  id="eo-win"  onclick="setEditOut('WIN')">WIN</button>
+      <button class="out-btn ${t.outcome==='LOSS'?'loss':''}" id="eo-loss" onclick="setEditOut('LOSS')">LOSS</button>
+      <button class="out-btn ${t.outcome==='BE'?'be':''}"   id="eo-be"   onclick="setEditOut('BE')">BREAK EVEN</button>
+    </div>
+  </div>
+
+  <div class="sec">Chart screenshots change option</div>
+  <div class="card" style="padding:16px 14px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div>
+        <label style="display:block;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px;">Before Screenshot</label>
+        <input type="file" id="e-chart-before" accept="image/*" style="display:none" onchange="processEditImageUpload(this, 'e-preview-before')">
+        <div id="e-preview-before" class="chart-upload-box" onclick="document.getElementById('e-chart-before').click()">
+          ${editBeforeImg ? `<img src="${editBeforeImg}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${editBeforeImg}')"><div class="remove-img" onclick="event.stopPropagation(); removeEditChart('e-preview-before')">×</div>` : `<span class="upload-icon">+</span><span class="upload-lbl">Change Before</span>`}
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px;">After Screenshot</label>
+        <input type="file" id="e-chart-after" accept="image/*" style="display:none" onchange="processEditImageUpload(this, 'e-preview-after')">
+        <div id="e-preview-after" class="chart-upload-box" onclick="document.getElementById('e-chart-after').click()">
+          ${editAfterImg ? `<img src="${editAfterImg}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${editAfterImg}')"><div class="remove-img" onclick="event.stopPropagation(); removeEditChart('e-preview-after')">×</div>` : `<span class="upload-icon">+</span><span class="upload-lbl">Change After</span>`}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Notes</div>
+  <div class="card">
+    <div class="ir" style="border-bottom:1px solid var(--border)"><textarea class="ir-ta" id="e-notes" placeholder="Setup notes...">${t.notes||''}</textarea></div>
+    <div class="ir" style="border-bottom:1px solid var(--border)"><textarea class="ir-ta" id="e-lesson" placeholder="Key lesson...">${t.lesson||''}</textarea></div>
+    <div class="ir"><textarea class="ir-ta" id="e-place" placeholder="Which place is suitable for this application?">${t.place||''}</textarea></div>
+  </div>
+
+  <button class="save-btn" onclick="updateTrade()">Update trade</button>
+  `;
+}
+
+let editOutcome = '';
+let editDir = '';
+function setEditOut(v) {
+  editOutcome = v;
+  ['eo-win','eo-loss','eo-be'].forEach(id => { const b=el(id); if(b) b.className='out-btn'; });
+  const map = {WIN:'eo-win',LOSS:'eo-loss',BE:'eo-be'};
+  const cls = {WIN:'win',LOSS:'loss',BE:'be'};
+  const btn = el(map[v]);
+  if (btn) btn.classList.add(cls[v]);
+}
+
+function setEditDir(v) {
+  editDir = v;
+  ['ed-buy','ed-sell'].forEach(id => { const b=el(id); if(b) b.className='out-btn'; });
+  const btn = el(v === 'BUY' ? 'ed-buy' : 'ed-sell');
+  if (btn) btn.classList.add(v === 'BUY' ? 'win' : 'loss');
+}
+
+async function updateTrade() {
+  const t = trades.find(x=>x.id===editingId);
+  if (!t) return;
+
+  const updated = {
+    ...t,
+    date:    el('e-date')?.value   || t.date,
+    pair:    el('e-pair')?.value   || t.pair,
+    num:     el('e-num')?.value    || t.num,
+    time:    el('e-time')?.value   || t.time,
+    entry:   el('e-entry')?.value  || t.entry,
+    sl:      el('e-sl')?.value     || t.sl,
+    tp:      el('e-tp')?.value     || t.tp,
+    exit:    el('e-exit')?.value   || t.exit,
+    lot:     el('e-lot')?.value    || t.lot,
+    risk:    el('e-risk')?.value   || t.risk,
+    rr:      el('e-rr')?.value     || t.rr,
+    pnl:     el('e-pnl')?.value    || t.pnl,
+    dir:     editDir || t.dir,
+    outcome: editOutcome || t.outcome,
+    beforeImg: editBeforeImg || t.beforeImg,
+    afterImg:  editAfterImg  || t.afterImg,
+    notes:   el('e-notes')?.value  || t.notes,
+    lesson:  el('e-lesson')?.value || t.lesson,
+    place:   el('e-place')?.value  || t.place,
+  };
+
+  // Update cloud
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
+
+  if (user && !updated.id.startsWith('local_')) {
+    const { error } = await supabase
+      .from('trades')
+      .update({ ...updated, updatedAt: new Date().toISOString() })
+      .eq('id', updated.id);
+
+    if (error) {
+      console.warn('Supabase update error:', error);
+      trades = trades.map(x=>x.id===editingId?updated:x);
+      saveLocal(); renderAll(); toast('Updated locally.');
+    } else {
+      trades = trades.map(x=>x.id===editingId?updated:x);
+      saveLocal(); renderAll(); toast('Trade updated in cloud.');
+    }
+  } else {
+    trades = trades.map(x=>x.id===editingId?updated:x);
+    saveLocal(); renderAll(); toast('Trade updated locally.');
+  }
+
+  editingId = null;
+  viewingId = updated.id;
+  viewTrade(updated.id);
+}
+
+// ══════════════════════════════════════════════════════════
+// SAVE NEW TRADE
+// ══════════════════════════════════════════════════════════
+async function saveTrade() {
+  const entry = el('f-entry').value.trim();
+  if (!entry) { toast('Enter at least an entry price.'); return; }
+
+  el('save-btn').disabled = true;
+  setText('save-lbl','Saving…');
+
+  const t = {
+    date:     el('f-date').value || new Date().toISOString().slice(0,10),
+    pair:     el('f-pair').value || 'XAUUSD',
+    num:      el('f-num').value,
+    time:     el('f-time').value,
+    session:  selMap.session   || '',
+    trend:    selMap.trend     || '',
+    liqLevel: selMap.liq       || '',
+    sweepDir: selMap['sweep-dir']||'',
+    candle:   selMap.candle    || '',
+    closed:   selMap.closed    || '',
+    scenario: selMap.scenario  || '',
+    dir:      selMap.dir       || '',
+    entry,
+    sl:       el('f-sl').value,
+    tp:       el('f-tp').value,
+    exit:     el('f-exit').value,
+    lot:      el('f-lot').value,
+    risk:     el('f-risk').value,
+    rr:       el('f-rr').value,
+    pnl:      el('f-pnl').value,
+    outcome:  outcomeVal,
+    notes:    el('f-notes').value,
+    lesson:   el('f-lesson').value,
+    place:    el('f-place') ? el('f-place').value : '',
+    preChecks: Array.from(document.querySelectorAll('#tab-review .check-item.done')).map(c => c.querySelector('.c-main').textContent),
+    mistakes:  Array.from(document.querySelectorAll('#tab-review .m-item.done')).map(m => m.querySelector('.m-text').textContent),
+    reviewLesson: el('f-lesson-review')?.value.trim() || '',
+    beforeImg: pendingBeforeImg,
+    afterImg:  pendingAfterImg,
+    uid:      currentUser?.uid || 'local',
+  };
+
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData?.user;
+
+  if (user) {
+    t.uid = user.id;
+    const { data, error } = await supabase
+      .from('trades')
+      .insert([
+        { ...t, createdAt: new Date().toISOString() }
+      ])
+      .select();
+      
+    if (error) {
+      console.log(error);
+      t.id = 'local_' + Date.now();
+      trades.unshift(t);
+      saveLocal(); curWeek = weekKey(t.date); renderAll();
+      toast('Saved locally (offline).');
+    } else {
+      if(data && data.length > 0) t.id = data[0].id;
+      else t.id = 'cloud_' + Date.now();
+      trades.unshift(t);
+      saveLocal(); curWeek = weekKey(t.date); renderAll();
+      toast("Trade saved to cloud.");
+    }
+  } else {
+    t.id = 'local_' + Date.now();
+    trades.unshift(t);
+    saveLocal(); curWeek = weekKey(t.date); renderAll();
+    toast('Trade saved locally.');
+  }
+
+  resetForm();
+  el('save-btn').disabled = false;
+  setText('save-lbl','Save trade');
+  switchTab('weekly', document.querySelectorAll('.tab')[2]);
+}
+
+// ══════════════════════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════════════════════
+function confirmDelete(id) {
+  showModal('Delete this trade?','This cannot be undone. The trade will be permanently removed.', async () => {
+    closeModal();
+    const { data: userData } = await supabase.auth.getUser();
+    const user = userData?.user;
+
+    if (user && !id.startsWith('local_')) {
+      const { error } = await supabase.from('trades').delete().eq('id', id);
+      if (error) {
+        console.warn(error);
+        trades=trades.filter(x=>x.id!==id); saveLocal(); renderAll(); toast('Deleted locally.');
+      } else {
+        trades=trades.filter(x=>x.id!==id); saveLocal(); renderAll(); toast('Trade deleted from cloud.');
+      }
+    } else {
+      trades=trades.filter(x=>x.id!==id); saveLocal(); renderAll(); toast('Trade deleted locally.');
+    }
+    showScreen('main');
+  });
+}
+
+function confirmClearAll() {
+  showModal('Clear all trades?','All trade data will be permanently deleted. This cannot be undone.', () => {
+    closeModal();
+    trades=[]; saveLocal(); renderAll(); toast('All trades cleared.');
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════════
+function showModal(title, sub, onConfirm) {
+  el('modal-title').textContent = title;
+  el('modal-sub').textContent = sub;
+  el('modal-ok').onclick = onConfirm;
+  el('modal').style.display = 'flex';
+}
+function closeModal() { el('modal').style.display = 'none'; }
+
+// ══════════════════════════════════════════════════════════
+// SCREEN & TAB NAVIGATION
+// ══════════════════════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const scr = el('scr-'+name);
+  if (scr) { scr.classList.add('active'); scr.scrollTop=0; }
+}
+
+function switchTab(name, tabEl) {
+  document.querySelectorAll('.tab-page').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const page = el('tab-'+name);
+  if (page) page.style.display='block';
+  if (tabEl) tabEl.classList.add('active');
+  else {
+    const tabs = ['review','log','weekly'];
+    const idx = tabs.indexOf(name);
+    document.querySelectorAll('.tab')[idx]?.classList.add('active');
+  }
+  if (name==='weekly') renderAll();
+  window.scrollTo({top:0});
+}
+
+function onPeriodTypeChange(val) {
+  curPeriodType = val;
+  const periods = allPeriods(val);
+  curPeriod = periods[0];
+  renderPeriodSelector();
+  renderStats();
+  renderTradeList();
+}
+
+function onPeriodChange(val) {
+  curPeriod = val;
+  renderStats();
+  renderTradeList();
+}
+
+function saveReviewStep() {
+  saveDraft();
+  toast('Pre-trade review saved! Fill Log page after trade.');
+  switchTab('log', document.querySelectorAll('.tab')[1]);
+}
+
+// ══════════════════════════════════════════════════════════
+// FORM DRAFT AUTO-SAVING
+// ══════════════════════════════════════════════════════════
+function saveDraft() {
+  const draft = {
+    date: el('f-date')?.value || '',
+    pair: el('f-pair')?.value || '',
+    num: el('f-num')?.value || '',
+    time: el('f-time')?.value || '',
+    entry: el('f-entry')?.value || '',
+    sl: el('f-sl')?.value || '',
+    tp: el('f-tp')?.value || '',
+    exit: el('f-exit')?.value || '',
+    lot: el('f-lot')?.value || '',
+    risk: el('f-risk')?.value || '',
+    rr: el('f-rr')?.value || '',
+    pnl: el('f-pnl')?.value || '',
+    notes: el('f-notes')?.value || '',
+    lesson: el('f-lesson')?.value || '',
+    place: el('f-place')?.value || '',
+    lessonReview: el('f-lesson-review')?.value || '',
+    selMap: selMap,
+    outcomeVal: outcomeVal,
+    reviewChecks: Array.from(document.querySelectorAll('#tab-review .check-item')).map(c => c.classList.contains('done')),
+    logChecks: Array.from(document.querySelectorAll('#tab-log .check-item')).map(c => c.classList.contains('done')),
+    mistakes: Array.from(document.querySelectorAll('#tab-review .m-item')).map(m => m.classList.contains('done')),
+    pendingBeforeImg: pendingBeforeImg,
+    pendingAfterImg: pendingAfterImg
+  };
+  try { localStorage.setItem('amd_trade_draft', JSON.stringify(draft)); } catch(e){}
+}
+
+function restoreDraft() {
+  try {
+    const str = localStorage.getItem('amd_trade_draft');
+    if (!str) return;
+    const draft = JSON.parse(str);
+    
+    ['f-date','f-pair','f-num','f-time','f-entry','f-sl','f-tp','f-exit','f-lot','f-risk','f-rr','f-pnl','f-notes','f-lesson','f-place'].forEach(id => {
+      if (draft[id] !== undefined && el(id)) el(id).value = draft[id];
+    });
+    if (draft.lessonReview !== undefined && el('f-lesson-review')) el('f-lesson-review').value = draft.lessonReview;
+    
+    if (draft.selMap) {
+      Object.assign(selMap, draft.selMap);
+      Object.keys(selMap).forEach(g => {
+        const v = selMap[g];
+        // match exact attribute safely
+        document.querySelectorAll(`.chip[data-g="${g}"]`).forEach(ch => {
+          if (ch.dataset.v === v) ch.classList.add(ch.dataset.c);
+        });
+      });
+    }
+    
+    if (draft.outcomeVal) {
+      outcomeVal = draft.outcomeVal;
+      el('ob-win').className  = 'out-btn'+(outcomeVal==='WIN' ?' win':'');
+      el('ob-loss').className = 'out-btn'+(outcomeVal==='LOSS'?' loss':'');
+      el('ob-be').className   = 'out-btn'+(outcomeVal==='BE'  ?' be':'');
+    }
+    
+    if (draft.reviewChecks) {
+      document.querySelectorAll('#tab-review .check-item').forEach((c, i) => {
+        if (draft.reviewChecks[i]) c.classList.add('done');
+      });
+    }
+    
+    if (draft.logChecks) {
+      document.querySelectorAll('#tab-log .check-item').forEach((c, i) => {
+        if (draft.logChecks[i]) c.classList.add('done');
+      });
+    }
+    
+    if (draft.mistakes) {
+      document.querySelectorAll('#tab-review .m-item').forEach((m, i) => {
+        if (draft.mistakes[i]) m.classList.add('done');
+      });
+    }
+    
+    if (draft.pendingBeforeImg) {
+      pendingBeforeImg = draft.pendingBeforeImg;
+      const box = el('preview-before');
+      if (box) box.innerHTML = `<img src="${pendingBeforeImg}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${pendingBeforeImg}')"><div class="remove-img" onclick="event.stopPropagation(); removePendingChart('preview-before')">×</div>`;
+    }
+    if (draft.pendingAfterImg) {
+      pendingAfterImg = draft.pendingAfterImg;
+      const box = el('preview-after');
+      if (box) box.innerHTML = `<img src="${pendingAfterImg}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${pendingAfterImg}')"><div class="remove-img" onclick="event.stopPropagation(); removePendingChart('preview-after')">×</div>`;
+    }
+
+    updateProgress();
+  } catch(e){}
+}
+
+function clearDraft() {
+  try { localStorage.removeItem('amd_trade_draft'); } catch(e){}
+}
+
+// Hook original saveTrade to clear draft on completion
+const origSaveTrade = saveTrade;
+window.saveTrade = async function() {
+  await origSaveTrade();
+  clearDraft();
+};
+
+// ══════════════════════════════════════════════════════════
+// FORM HELPERS
+// ══════════════════════════════════════════════════════════
+const selMap2 = selMap; // alias
+
+function chipSel(chipEl) {
+  const g = chipEl.dataset.g;
+  const c = chipEl.dataset.c;
+  const v = chipEl.dataset.v;
+  // If already selected, deselect it
+  if (selMap[g] === v) {
+    chipEl.className = 'chip';
+    delete selMap[g];
+  } else {
+    document.querySelectorAll(`.chip[data-g="${g}"]`).forEach(ch=>ch.className='chip');
+    chipEl.classList.add(c);
+    selMap[g] = v;
+  }
+  updateProgress();
+  saveDraft();
+}
+
+function setOutcome(v) {
+  // If already selected, deselect it
+  if (outcomeVal === v) {
+    outcomeVal = '';
+  } else {
+    outcomeVal = v;
+  }
+  el('ob-win').className  = 'out-btn'+(outcomeVal==='WIN' ?' win':'');
+  el('ob-loss').className = 'out-btn'+(outcomeVal==='LOSS'?' loss':'');
+  el('ob-be').className   = 'out-btn'+(outcomeVal==='BE'  ?' be':'');
+  updateProgress();
+  saveDraft();
+}
+
+function toggle(item) { item.classList.toggle('done'); updateProgress(); saveDraft(); }
+function mToggle(item){ item.classList.toggle('done'); saveDraft(); }
+
+function updateProgress() {
+  const checks = document.querySelectorAll('#tab-log .check-item');
+  const chipGroups = ['session','trend','liq','sweep-dir','candle','closed','scenario','dir'];
+  let total = checks.length + chipGroups.length + 1;
+  let done  = document.querySelectorAll('#tab-log .check-item.done').length;
+  chipGroups.forEach(g => { if(selMap[g]) done++; });
+  if (outcomeVal) done++;
+  const pct = Math.round(done/total*100);
+  el('pct-display').innerHTML = pct+'<span style="font-size:9px">%</span>';
+  el('pbar').style.width = pct+'%';
+  el('complete-note').classList.toggle('show', pct>=80);
+}
+
+function resetForm() {
+  ['f-pair','f-num','f-time','f-bal','f-entry','f-sl','f-tp','f-exit','f-lot','f-risk','f-rr','f-pnl','f-notes','f-lesson','f-place']
+    .forEach(id=>{ const e=el(id); if(e) e.value=''; });
+  document.querySelectorAll('.check-item.done').forEach(i=>i.classList.remove('done'));
+  document.querySelectorAll('.m-item.done').forEach(i=>i.classList.remove('done'));
+  const elRevLesson = el('f-lesson-review');
+  if (elRevLesson) elRevLesson.value = '';
+  document.querySelectorAll('.chip').forEach(c=>c.className='chip');
+  Object.keys(selMap).forEach(k=>delete selMap[k]);
+  outcomeVal='';
+  ['ob-win','ob-loss','ob-be'].forEach(id=>el(id).className='out-btn');
+  el('f-date').valueAsDate = new Date();
+  pendingBeforeImg = '';
+  pendingAfterImg  = '';
+  const boxB = el('preview-before');
+  if (boxB) boxB.innerHTML = '<span class="upload-icon">+</span><span class="upload-lbl">Add Before</span>';
+  const boxA = el('preview-after');
+  if (boxA) boxA.innerHTML = '<span class="upload-icon">+</span><span class="upload-lbl">Add After</span>';
+  updateProgress();
+  clearDraft();
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function el(id)       { return document.getElementById(id); }
+function setText(id,v){ const e=el(id); if(e) e.textContent=v; }
+function parsePnl(s)  { const n=parseFloat((s||'').replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
+function setSyncLabel(s){ const e=el('sync-label'); if(e) e.textContent=s; }
+
+let toastTimer;
+function toast(msg) {
+  const t=el('toast');
+  if(!t) return;
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ══════════════════════════════════════════════════════════
+// CHART UPLOAD HELPERS
+// ══════════════════════════════════════════════════════════
+let pendingBeforeImg = '';
+let pendingAfterImg  = '';
+
+function processImageUpload(inputEl, targetId) {
+  const file = inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result; // preserve pristine original pixel quality
+    if (targetId.includes('before')) pendingBeforeImg = base64;
+    else pendingAfterImg = base64;
+    
+    const box = el(targetId);
+    if (box) {
+      box.innerHTML = `<img src="${base64}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${base64}')"><div class="remove-img" onclick="event.stopPropagation(); removePendingChart('${targetId}')">×</div>`;
+    }
+    saveDraft();
+  };
+  reader.readAsDataURL(file);
+  inputEl.value = ''; // allow picking the exact same file again without freezing
+}
+
+function removePendingChart(targetId) {
+  if (targetId.includes('before')) pendingBeforeImg = '';
+  else pendingAfterImg = '';
+  const box = el(targetId);
+  if (box) {
+    box.innerHTML = `<span class="upload-icon">+</span><span class="upload-lbl">${targetId.includes('before') ? 'Add Before' : 'Add After'}</span>`;
+  }
+  saveDraft();
+}
+
+function processEditImageUpload(inputEl, targetId) {
+  const file = inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result; // preserve pristine original pixel quality
+    if (targetId.includes('before')) editBeforeImg = base64;
+    else editAfterImg = base64;
+    
+    const box = el(targetId);
+    if (box) {
+      box.innerHTML = `<img src="${base64}" alt="uploaded chart" onclick="event.stopPropagation(); openImageViewer('${base64}')"><div class="remove-img" onclick="event.stopPropagation(); removeEditChart('${targetId}')">×</div>`;
+    }
+  };
+  reader.readAsDataURL(file);
+  inputEl.value = ''; // allow picking the exact same file again without freezing
+}
+
+function removeEditChart(targetId) {
+  if (targetId.includes('before')) editBeforeImg = '';
+  else editAfterImg = '';
+  const box = el(targetId);
+  if (box) {
+    box.innerHTML = `<span class="upload-icon">+</span><span class="upload-lbl">${targetId.includes('before') ? 'Change Before' : 'Change After'}</span>`;
+  }
+}
+
+function openImageViewer(src) {
+  const overlay = el('img-viewer');
+  const imgEl = el('img-viewer-img');
+  if (!overlay || !imgEl || !src) return;
+  imgEl.src = src;
+  overlay.classList.add('show');
+}
+function closeImageViewer() {
+  const overlay = el('img-viewer');
+  if (overlay) overlay.classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+async function init() {
+  // Set today's date
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  setText('main-date', dateStr);
+  el('f-date').valueAsDate = now;
+
+  // Global auto-save listener on any input changes
+  document.addEventListener('input', () => saveDraft());
+  
+  // Try Firebase first
+  const fbOk = await initFirebase();
+
+  // If no Firebase config → go straight to offline mode
+  if (!fbOk) {
+    loadLocal();
+    offlineMode();
+  }
+  
+  // Restore form draft after UI is ready
+  setTimeout(() => restoreDraft(), 100);
+}
+
+try {
+  init();
+} catch(err) {
+  offlineMode();
+  document.getElementById('scr-main').classList.add('active');
+  alert("JS Error: " + err.message);
+}
+
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('Service Worker registered', reg))
+      .catch(err => console.error('Service Worker registration failed', err));
+  });
+}
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const supabaseUrl = 'https://wbounmqpjkngmyybmyzs.supabase.co'
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3VubXFwamtuZ215eWJteXpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3NDQzMjQsImV4cCI6MjA5NDMyMDMyNH0.c9gNE-hvY4d9aWWgAonu2Lr0XO7VF3etIvNXRG5Z_BM'
+
+const supabase = window.supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+)
+</script>
+</body>
+</html>
+
